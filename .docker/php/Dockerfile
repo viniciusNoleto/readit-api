@@ -1,7 +1,7 @@
 # Versões fixas (atualizadas pelo Dependabot): o mesmo Dockerfile gera a mesma imagem amanhã.
 # Imagem CLI: a API roda no Laravel Octane (RoadRunner), não no php-fpm. A fila, o Reverb e o scheduler usam a
 # mesma imagem, então o PHP que serve a API é exatamente o que roda os processos de fundo e os testes no CI.
-FROM php:8.5.12-cli
+FROM php:8.6.0-cli
 
 WORKDIR /var/www/html
 
