@@ -1,0 +1,15 @@
+# RoadRunner (servidor do Octane). O `php artisan octane:start` sempre carrega este arquivo (`-c .rr.yaml`) e
+# sobrepõe por linha de comando só o que ele mesmo controla (endereço, workers, `exec_ttl`, `http.static.dir`).
+version: "3"
+
+http:
+  # O Octane liga o middleware `static` (servir arquivos de `public/` antes do PHP) e o RoadRunner não aceita a
+  # lista vazia. Sem restrição ele entregava o código-fonte de `public/index.php` em `GET /index.php`. Lista de
+  # permissão: só o que o nginx já serve; qualquer arquivo novo em `public/` fica bloqueado até entrar aqui.
+  # tests/Unit/OctaneConfigTest.php confere estas listas.
+  static:
+    forbid: [".php", ".htaccess"]
+    allow: [".ico", ".txt"]
+
+  # Mesmo teto do nginx (`client_max_body_size 10M`) e do php.ini, em MB.
+  max_request_size: 10

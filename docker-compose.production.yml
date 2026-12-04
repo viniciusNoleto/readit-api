@@ -1,0 +1,225 @@
+# Rotação dos logs dos containers (driver json-file do Docker): sem isto, o stderr da API cresce até
+# encher o disco do servidor. 5 arquivos de 10 MB por container; `make logs-docker` lê o mais recente.
+x-logging: &default-logging
+    driver: json-file
+    options:
+        max-size: "10m"
+        max-file: "5"
+
+services:
+    nginx:
+        container_name: readit-api-nginx
+        logging: *default-logging
+        build:
+            context: .docker/nginx
+            dockerfile: Dockerfile
+        restart: unless-stopped
+        tty: true
+        # Sem porta publicada: o proxy reverso alcança a API pela rede dele (http://readit-api-nginx).
+        # Domínio e HTTPS ficam no proxy, que precisa repassar o upgrade de WebSocket (`/app`, Reverb).
+        environment:
+            TZ: "${APP_TIMEZONE:-UTC}"
+        volumes:
+            - .:/var/www/html
+            - ./.docker/nginx/nginx.conf:/etc/nginx/nginx.conf
+            - ./.docker/nginx/conf.d/api.conf:/etc/nginx/conf.d/api.conf
+        networks:
+            - readit-api-network
+            - proxy
+        depends_on:
+            php:
+                condition: service_healthy
+            reverb:
+                condition: service_healthy
+        # `/up` só responde 200 se o Laravel, o Postgres, o Neo4j e o Redis responderem.
+        healthcheck:
+            test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/up > /dev/null || exit 1"]
+            interval: 15s
+            timeout: 5s
+            retries: 3
+            start_period: 10s
+
+    # A API: Laravel Octane no RoadRunner (porta 8000, só na rede interna; o nginx faz o proxy). Workers de vida
+    # longa: o código fica em memória (deploy reinicia; no local, `make reload` depois de editar).
+    php:
+        container_name: readit-api-php
+        logging: *default-logging
+        build:
+            context: .docker/php
+            dockerfile: Dockerfile
+        restart: unless-stopped
+        tty: true
+        environment:
+            TZ: "${APP_TIMEZONE:-UTC}"
+            # Estado do Octane (PID do RoadRunner) num tmpfs, zerado a cada start: no bind mount ele sobrevivia ao
+            # restart e, se o PID velho se repetisse no container novo, o Octane recusaria subir ("already running").
+            OCTANE_STATE_FILE: /run/octane/server-state.json
+        tmpfs:
+            - /run/octane:mode=1777
+        volumes:
+            - .:/var/www/html
+            - ./.docker/php/php.ini:/usr/local/etc/php/php.ini
+        networks:
+            - readit-api-network
+        depends_on:
+            pgsql:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+            neo4j:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 8000) ? 0 : 1);"]
+            interval: 15s
+            timeout: 5s
+            retries: 3
+            start_period: 10s
+
+    # Fila (notificações e eventos de tempo real). Reiniciado no deploy (processo longo: código em memória).
+    queue:
+        container_name: readit-api-queue
+        logging: *default-logging
+        build:
+            context: .docker/php
+            dockerfile: Dockerfile
+        restart: unless-stopped
+        command: ["php", "artisan", "queue:work", "--tries=3", "--backoff=5", "--max-time=3600"]
+        environment:
+            TZ: "${APP_TIMEZONE:-UTC}"
+        volumes:
+            - .:/var/www/html
+            - ./.docker/php/php.ini:/usr/local/etc/php/php.ini
+        networks:
+            - readit-api-network
+        depends_on:
+            pgsql:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+            neo4j:
+                condition: service_healthy
+
+    # WebSocket (Laravel Reverb), atrás do nginx em `/app` e `/apps`.
+    reverb:
+        container_name: readit-api-reverb
+        logging: *default-logging
+        build:
+            context: .docker/php
+            dockerfile: Dockerfile
+        restart: unless-stopped
+        command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+        environment:
+            TZ: "${APP_TIMEZONE:-UTC}"
+        volumes:
+            - .:/var/www/html
+            - ./.docker/php/php.ini:/usr/local/etc/php/php.ini
+        networks:
+            - readit-api-network
+        healthcheck:
+            test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 8080) ? 0 : 1);"]
+            interval: 15s
+            timeout: 5s
+            retries: 3
+            start_period: 10s
+
+    # Tarefas agendadas (routes/console.php), como a limpeza diária de tokens vencidos.
+    scheduler:
+        container_name: readit-api-scheduler
+        logging: *default-logging
+        build:
+            context: .docker/php
+            dockerfile: Dockerfile
+        restart: unless-stopped
+        command: ["php", "artisan", "schedule:work"]
+        environment:
+            TZ: "${APP_TIMEZONE:-UTC}"
+        volumes:
+            - .:/var/www/html
+            - ./.docker/php/php.ini:/usr/local/etc/php/php.ini
+        networks:
+            - readit-api-network
+        depends_on:
+            pgsql:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+
+    # Fila, cache, rate limit e locks (dedupe do refresh). AOF ligado: um job enfileirado sobrevive a um
+    # restart. `noeviction`: sem memória, a escrita falha (e é logada) em vez de descartar jobs em silêncio.
+    redis:
+        container_name: readit-api-redis
+        logging: *default-logging
+        image: redis:8.12.0-alpine
+        restart: unless-stopped
+        command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction", "--requirepass", "${REDIS_PASSWORD:?defina REDIS_PASSWORD no .env}"]
+        environment:
+            REDISCLI_AUTH: "${REDIS_PASSWORD}"
+            TZ: "${APP_TIMEZONE:-UTC}"
+        volumes:
+            - readit-api-redis-data:/data
+        networks:
+            - readit-api-network
+        healthcheck:
+            test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+            interval: 5s
+            timeout: 5s
+            retries: 10
+
+    pgsql:
+        container_name: readit-api-postgres
+        logging: *default-logging
+        image: postgres:16.14-alpine
+        restart: unless-stopped
+        environment:
+            POSTGRES_DB: ${DB_DATABASE}
+            POSTGRES_USER: ${DB_USERNAME}
+            POSTGRES_PASSWORD: ${DB_PASSWORD}
+            TZ: "${APP_TIMEZONE:-UTC}"
+        volumes:
+            - readit-api-postgres-data:/var/lib/postgresql/data
+        networks:
+            - readit-api-network
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}"]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+
+    neo4j:
+        container_name: readit-api-neo4j
+        logging: *default-logging
+        image: neo4j:2026.10.2-community
+        restart: unless-stopped
+        environment:
+            NEO4J_AUTH: "${NEO4J_USERNAME:-neo4j}/${NEO4J_PASSWORD}"
+            NEO4J_server_memory_heap_initial__size: "${NEO4J_HEAP_SIZE:-512m}"
+            NEO4J_server_memory_heap_max__size: "${NEO4J_HEAP_SIZE:-512m}"
+            NEO4J_server_memory_pagecache_size: "${NEO4J_PAGECACHE_SIZE:-512m}"
+            TZ: "${APP_TIMEZONE:-UTC}"
+        volumes:
+            - readit-api-neo4j-data:/data
+        networks:
+            - readit-api-network
+        healthcheck:
+            test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:7474 > /dev/null || exit 1"]
+            interval: 10s
+            timeout: 5s
+            retries: 12
+            start_period: 30s
+
+networks:
+    readit-api-network:
+        name: readit-api-network
+        driver: bridge
+    # Rede do proxy reverso (já existe no servidor; `docker network ls` mostra o nome).
+    proxy:
+        name: ${PROXY_NETWORK:-nginx-proxy-manager}
+        external: true
+
+volumes:
+    readit-api-postgres-data:
+        name: readit-api-postgres-data
+    readit-api-neo4j-data:
+        name: readit-api-neo4j-data
+    readit-api-redis-data:
+        name: readit-api-redis-data
