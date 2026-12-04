@@ -130,10 +130,6 @@ class CatalogSeeder extends Seeder {
     ];
 
     public function run(): void {
-        if (app()->isProduction()) {
-            throw new RuntimeException('CatalogSeeder não roda em produção.');
-        }
-
         $owner = User::query()->where('is_admin', true)->orderBy('id')->first() ?? User::query()->orderBy('id')->first();
 
         if ($owner === null) {
