@@ -29,7 +29,7 @@ jobs:
           extensions: bcmath, intl, pdo_pgsql, pcntl, posix, redis
           coverage: none
 
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: vendor
           key: composer-${{ hashFiles('composer.lock') }}
@@ -134,7 +134,7 @@ jobs:
       - name: Build the nginx image
         run: docker build -t readit-nginx:ci .docker/nginx
 
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: vendor
           # O Dockerfile entra na chave: o vendor é instalado pelo PHP da imagem.
