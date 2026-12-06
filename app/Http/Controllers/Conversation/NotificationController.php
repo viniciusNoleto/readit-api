@@ -28,6 +28,7 @@ class NotificationController extends BaseController {
         try {
             $dto = ListNotificationsDTO::fromRequest($request);
             $paginator = Notification::query()
+                ->with(Notification::RESPONSE_RELATIONS)
                 ->where('user_id', $request->user()->id)
                 ->when($dto->unread, fn($query) => $query->unread())
                 ->orderByDesc('id')

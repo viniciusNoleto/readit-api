@@ -28,7 +28,7 @@ describe('POST /api/books/{id}/reviews', function () {
             ->assertJsonPath('message.pt-br', 'Avaliação publicada.')
             ->assertJsonPath('data.rating', 5)
             ->assertJsonPath('data.body', 'Capitu!')
-            ->assertJsonPath('data.user', ['id' => $user->id, 'name' => 'Ana'])
+            ->assertJsonPath('data.user', ['id' => $user->id, 'name' => 'Ana', 'avatar_url' => null])
             ->assertJsonPath('data.book.title', 'Dom Casmurro');
 
         expect(array_keys($response->json('data')))->toBe(['id', 'rating', 'body', 'user', 'book', 'created_at', 'updated_at'])

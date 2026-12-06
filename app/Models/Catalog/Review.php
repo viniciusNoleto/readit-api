@@ -19,7 +19,7 @@ class Review extends Model {
     use FindsOrFailsByKey, HasFactory;
 
     /** Relações de toda resposta de avaliação (`ReviewResource`). */
-    public const RESPONSE_RELATIONS = ['user:id,name', 'book:id,title,author,cover_url'];
+    public const RESPONSE_RELATIONS = ['user:id,name,avatar_path', 'book:id,title,author,cover_url'];
 
     protected $table = 'reviews';
 

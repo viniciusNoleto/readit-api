@@ -8,6 +8,7 @@ use App\Data\Conversation\TopicDTO;
 use App\Data\Conversation\TopicNodeDTO;
 use App\Data\Conversation\TreeDTO;
 use App\Models\Catalog\Book;
+use App\Models\User;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 final class GetTopicNodeQuery {
@@ -55,11 +56,17 @@ final class GetTopicNodeQuery {
             $ancestors = $this->ancestors($node);
         }
 
+        $replies = $this->replies($node->id ?? $topic->id, $tree);
+        $comments = [...($node ? [$node] : []), ...$ancestors, ...$replies];
+        $urls = User::avatarUrlsFor([$topic->author_id, ...array_merge([], ...array_map(fn(CommentDTO $comment) => $comment->authorIds(), $comments))]);
+
+        array_walk($comments, fn(CommentDTO $comment) => $comment->withAuthorAvatar($urls));
+
         return new TopicNodeDTO(
-            topic: $topic,
+            topic: $topic->withAuthorAvatar($urls),
             node: $node,
             ancestors: $ancestors,
-            replies: $this->replies($node->id ?? $topic->id, $tree),
+            replies: $replies,
         );
     }
 

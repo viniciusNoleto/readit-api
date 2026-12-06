@@ -7,7 +7,6 @@ use App\Data\Catalog\SaveBookDTO;
 use App\Models\Catalog\Book;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use RuntimeException;
 
 /**
  * Catálogo de teste (`make db-seed-catalog`, e também no fim do `DemoSeeder`): clássicos brasileiros e

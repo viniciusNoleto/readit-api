@@ -27,7 +27,11 @@ class CommentResource extends JsonResource {
             'path' => $comment->path,
             'depth' => $comment->depth,
             'body' => $comment->body,
-            'author' => $comment->author_id === null ? null : ['id' => $comment->author_id, 'name' => $comment->author_name],
+            'author' => $comment->author_id === null ? null : [
+                'id' => $comment->author_id,
+                'name' => $comment->author_name,
+                'avatar_url' => $comment->author_avatar_url,
+            ],
             'is_deleted' => $comment->deleted_at !== null,
             'replies_count' => $comment->replies_count,
             'created_at' => $comment->created_at,

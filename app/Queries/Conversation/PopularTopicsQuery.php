@@ -7,6 +7,7 @@ use App\Data\Common\PopularDTO;
 use App\Data\Conversation\PopularTopicDTO;
 use App\Data\Conversation\TopicDTO;
 use App\Models\Catalog\Book;
+use App\Models\User;
 
 final class PopularTopicsQuery {
 
@@ -32,9 +33,13 @@ final class PopularTopicsQuery {
 
         $topics = array_map(fn(array $row) => TopicDTO::fromGraph($row['topic']), $rows);
         $titles = Book::titlesFor(array_values(array_filter(array_map(fn(TopicDTO $topic) => $topic->book_id, $topics))));
+        $urls = User::avatarUrlsFor(array_map(fn(TopicDTO $topic) => $topic->author_id, $topics));
 
         return array_map(
-            fn(TopicDTO $topic, array $row) => new PopularTopicDTO(topic: $topic->withBookTitle($titles), score: (int)$row['score']),
+            fn(TopicDTO $topic, array $row) => new PopularTopicDTO(
+                topic: $topic->withBookTitle($titles)->withAuthorAvatar($urls),
+                score: (int)$row['score'],
+            ),
             $topics,
             $rows
         );

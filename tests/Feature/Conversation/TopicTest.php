@@ -20,7 +20,7 @@ describe('POST /api/topics', function () {
             ->assertJsonPath('message.pt-br', 'Tópico criado.')
             ->assertJsonPath('data.title', 'Capitu traiu?')
             ->assertJsonPath('data.book', ['id' => $book->id, 'title' => 'Dom Casmurro'])
-            ->assertJsonPath('data.author', ['id' => $user->id, 'name' => 'Ana'])
+            ->assertJsonPath('data.author', ['id' => $user->id, 'name' => 'Ana', 'avatar_url' => null])
             ->assertJsonPath('data.replies_count', 0)
             ->assertJsonPath('data.comments_count', 0);
 

@@ -8,6 +8,7 @@ use App\Data\Conversation\TopicDTO;
 use App\Enum\Common\PopularityPeriodEnum;
 use App\Enum\Conversation\TopicSortEnum;
 use App\Models\Catalog\Book;
+use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 final class ListTopicsQuery {
@@ -39,9 +40,10 @@ final class ListTopicsQuery {
 
         $topics = array_map(fn(array $row) => TopicDTO::fromGraph($row['topic']), $rows);
         $titles = Book::titlesFor(array_values(array_filter(array_map(fn(TopicDTO $topic) => $topic->book_id, $topics))));
+        $urls = User::avatarUrlsFor(array_map(fn(TopicDTO $topic) => $topic->author_id, $topics));
 
         return new LengthAwarePaginator(
-            items: array_map(fn(TopicDTO $topic) => $topic->withBookTitle($titles), $topics),
+            items: array_map(fn(TopicDTO $topic) => $topic->withBookTitle($titles)->withAuthorAvatar($urls), $topics),
             total: $total,
             perPage: $dto->per_page,
             currentPage: $dto->page,

@@ -119,7 +119,7 @@ final class CreateCommentAction {
                 'now' => $parent['now'],
             ]);
 
-            return CommentDTO::fromGraph($rows[0]['comment']);
+            return CommentDTO::fromGraph($rows[0]['comment'])->withAuthorAvatar([$author->id => $author->avatarUrl()]);
         });
     }
 

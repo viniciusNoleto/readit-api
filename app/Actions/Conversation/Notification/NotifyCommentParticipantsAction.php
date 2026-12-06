@@ -118,6 +118,6 @@ final class NotifyCommentParticipantsAction {
             return [];
         }
 
-        return Notification::query()->whereIn('id', array_column($inserted, 'id'))->orderBy('id')->get()->all();
+        return Notification::query()->with(Notification::RESPONSE_RELATIONS)->whereIn('id', array_column($inserted, 'id'))->orderBy('id')->get()->all();
     }
 }

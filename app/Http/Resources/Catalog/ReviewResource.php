@@ -21,7 +21,7 @@ class ReviewResource extends JsonResource {
             'id' => $this->id,
             'rating' => $this->rating,
             'body' => $this->body,
-            'user' => ['id' => $this->user->id, 'name' => $this->user->name],
+            'user' => ['id' => $this->user->id, 'name' => $this->user->name, 'avatar_url' => $this->user->avatarUrl()],
             'book' => [
                 'id' => $this->book->id,
                 'title' => $this->book->title,

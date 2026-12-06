@@ -22,6 +22,9 @@ class Notification extends Model {
 
     public const UPDATED_AT = null;
 
+    /** O que `NotificationResource` lê: a foto atual de quem comentou (`actor_name` é cópia; a foto não). */
+    public const RESPONSE_RELATIONS = ['actor:id,avatar_path'];
+
     protected $table = 'notifications';
 
     protected $fillable = [
@@ -53,6 +56,13 @@ class Notification extends Model {
      */
     public function user(): BelongsTo {
         return $this->belongsTo(User::class, 'user_id', 'id');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function actor(): BelongsTo {
+        return $this->belongsTo(User::class, 'actor_id', 'id');
     }
 
     /**

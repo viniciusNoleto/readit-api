@@ -26,7 +26,7 @@ describe('POST /api/topics/{id}/comments', function () {
             ->assertJsonPath('data.path', [$topic['id']])
             ->assertJsonPath('data.depth', 1)
             ->assertJsonPath('data.body', 'Primeira!')
-            ->assertJsonPath('data.author', ['id' => $user->id, 'name' => 'Ana'])
+            ->assertJsonPath('data.author', ['id' => $user->id, 'name' => 'Ana', 'avatar_url' => null])
             ->assertJsonPath('data.is_deleted', false)
             ->assertJsonPath('data.replies_count', 0)
             ->assertJsonPath('data.replies', null);

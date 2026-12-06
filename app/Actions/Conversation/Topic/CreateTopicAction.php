@@ -72,6 +72,6 @@ final class CreateTopicAction {
             'now' => $now,
         ]));
 
-        return TopicDTO::fromGraph($rows[0]['topic']);
+        return TopicDTO::fromGraph($rows[0]['topic'])->withAuthorAvatar([$author->id => $author->avatarUrl()]);
     }
 }

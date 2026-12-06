@@ -25,7 +25,7 @@ class TopicResource extends JsonResource {
             'title' => $topic->title,
             'body' => $topic->body,
             'book' => $topic->book_id === null ? null : ['id' => $topic->book_id, 'title' => $topic->book_title],
-            'author' => ['id' => $topic->author_id, 'name' => $topic->author_name],
+            'author' => ['id' => $topic->author_id, 'name' => $topic->author_name, 'avatar_url' => $topic->author_avatar_url],
             'replies_count' => $topic->replies_count,
             'comments_count' => $topic->comments_count,
             'created_at' => $topic->created_at,

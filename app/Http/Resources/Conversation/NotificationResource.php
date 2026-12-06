@@ -9,7 +9,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /**
  * Notificação com o que o app precisa para abrir o ponto da conversa: o tópico e o nó pai (onde o
  * comentário novo apareceu: `GET /api/topics/{topic_id}/comments/{parent_id}`, ou a raiz quando
- * `parent_id` é o próprio tópico).
+ * `parent_id` é o próprio tópico). A foto do autor vem de `Notification::RESPONSE_RELATIONS` (a atual, não uma cópia).
  *
  * @mixin Notification
  */
@@ -22,7 +22,7 @@ class NotificationResource extends JsonResource {
         return [
             'id' => $this->id,
             'type' => $this->type->value,
-            'actor' => ['id' => $this->actor_id, 'name' => $this->actor_name],
+            'actor' => ['id' => $this->actor_id, 'name' => $this->actor_name, 'avatar_url' => $this->actor?->avatarUrl()],
             'topic' => ['id' => $this->topic_id, 'title' => $this->topic_title],
             'comment_id' => $this->comment_id,
             'parent_id' => $this->parent_id,

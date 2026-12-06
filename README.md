@@ -102,14 +102,14 @@ All under `/api`. "Public" means no session needed; everything else needs `Autho
 | PUT | `/reviews/{id}` | session | Author only (403 for anyone else, admins included). |
 | DELETE | `/reviews/{id}` | session | Author or admin. |
 
-A review is `{ id, rating, body, user: { id, name }, book: { id, title, author, cover_url }, created_at, updated_at }`. Reviews are **not** conversations: they have no comments.
+A review is `{ id, rating, body, user: { id, name, avatar_url }, book: { id, title, author, cover_url }, created_at, updated_at }`. Reviews are **not** conversations: they have no comments.
 
 ### Profiles
 
 | Method | Path | | Notes |
 |---|---|---|---|
 | GET | `/users/{id}` | public | `{ id, name, avatar_url, reviews_count, rating_average, topics_count, comments_count, created_at }`. No e-mail. |
-| GET | `/users/{id}/avatar` | public | The photo itself (`avatar_url` points here, with `?v=` changing on every upload, so it is cached for a year). No photo → 404. Files live on the private `local` disk under `avatars/{user_id}/`. |
+| GET | `/users/{id}/avatar` | public | The photo itself (`avatar_url` points here, with `?v=` changing on every upload, so it is cached for a year). No photo → 404. Files live on the private `local` disk under `avatars/{user_id}/`. The photo is public like the profile: every person in a response (review `user`, topic and comment `author`, notification `actor`) carries the current `avatar_url` (`null` without a photo). The graph stores only the author's id and name, so the readers fill the photo from Postgres in one query (`User::avatarUrlsFor`); a new photo shows everywhere at once (`AvatarTest`). |
 | GET | `/users/{id}/reviews` | public | Every review the user made, newest first, with the book. |
 | GET | `/users/{id}/shelf` | public | The user's shelf, paginated, last changed first: `?status=reading\|want_to_read\|read` for one shelf (unknown or missing = all). Items are `{ status, book: { id, title, author, cover_url }, updated_at }`. |
 
@@ -159,7 +159,7 @@ One goal per reader, kept as versions: `{ period, unit, target, starts_on, ends_
 | POST | `/topics/{id}/comments` | session, `throttle:writes` | `{ body, parent_id? }`. Without `parent_id` (or with the topic id) it answers the root; with a comment id of the same topic, it answers that comment, at any depth. Parent from another topic → 422; removed parent → 422. |
 | DELETE | `/topics/{id}/comments/{comment_id}` | session | Author or admin. The node stays (its replies keep hanging from it) without text and author. |
 
-Tree views take `?depth=` (levels of replies, 1–5, default 2) and `?limit=` (replies per node, 1–50, default 10). A topic is `{ id, title, body, book: { id, title } | null, author: { id, name }, replies_count, comments_count, created_at, last_activity_at }`. A comment is `{ id, topic_id, parent_id, path, depth, body, author, is_deleted, replies_count, created_at, replies }`, where `path` is the ids from the root to the parent, `replies_count` the direct replies, and `replies` is a list when loaded or `null` when below the requested depth.
+Tree views take `?depth=` (levels of replies, 1–5, default 2) and `?limit=` (replies per node, 1–50, default 10). A topic is `{ id, title, body, book: { id, title } | null, author: { id, name, avatar_url }, replies_count, comments_count, created_at, last_activity_at }`. A comment is `{ id, topic_id, parent_id, path, depth, body, author, is_deleted, replies_count, created_at, replies }`, where `path` is the ids from the root to the parent, `replies_count` the direct replies, and `replies` is a list when loaded or `null` when below the requested depth.
 
 ### Notifications
 
@@ -170,7 +170,7 @@ Tree views take `?depth=` (levels of replies, 1–5, default 2) and `?limit=` (r
 | POST | `/notifications/{id}/read` | session | Idempotent; someone else's → 404. |
 | POST | `/notifications/read-all` | session | `{ updated }`. |
 
-A notification is `{ id, type, actor: { id, name }, topic: { id, title }, comment_id, parent_id, excerpt, read_at, created_at }`. To open it, the app shows `/topics/{topic.id}/comments/{parent_id}` (or the root when `parent_id` is the topic id): the new comment is among its replies.
+A notification is `{ id, type, actor: { id, name, avatar_url }, topic: { id, title }, comment_id, parent_id, excerpt, read_at, created_at }`. To open it, the app shows `/topics/{topic.id}/comments/{parent_id}` (or the root when `parent_id` is the topic id): the new comment is among its replies.
 
 Who is notified when a comment is posted:
 

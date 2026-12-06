@@ -21,7 +21,7 @@ final class MarkNotificationReadAction {
      */
     public function handle(mixed $notification_id, User $user): Notification {
         $id = parse_id($notification_id);
-        $notification = $id ? Notification::query()->where('user_id', $user->id)->find($id) : null;
+        $notification = $id ? Notification::query()->with(Notification::RESPONSE_RELATIONS)->where('user_id', $user->id)->find($id) : null;
 
         if (!$notification) {
             throw new ModelNotFoundException('messages.notifications.not_found');

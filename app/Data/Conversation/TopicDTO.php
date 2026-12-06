@@ -6,9 +6,12 @@ use Illuminate\Support\Carbon;
 
 /**
  * Tópico lido do grafo: a raiz da conversa (nó `(:Topic:Node)`). `book_title` vem do Postgres (o grafo
- * guarda só o `book_id`) e é preenchido por quem lê (`withBookTitle`).
+ * guarda só o `book_id`) e é preenchido por quem lê (`withBookTitle`); a foto do autor também (`withAuthorAvatar`):
+ * o grafo copia o nome, não a foto, que muda sem passar por ele.
  */
 final class TopicDTO {
+
+    public ?string $author_avatar_url = null;
 
     public function __construct(
         public string  $id,
@@ -51,6 +54,16 @@ final class TopicDTO {
      */
     public function withBookTitle(array $titles): TopicDTO {
         $this->book_title = $this->book_id !== null ? ($titles[$this->book_id] ?? null) : null;
+
+        return $this;
+    }
+
+    /**
+     * @param array<int, string|null> $urls `user_id => URL` (User::avatarUrlsFor)
+     * @return TopicDTO
+     */
+    public function withAuthorAvatar(array $urls): TopicDTO {
+        $this->author_avatar_url = $urls[$this->author_id] ?? null;
 
         return $this;
     }

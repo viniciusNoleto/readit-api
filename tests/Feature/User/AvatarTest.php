@@ -1,6 +1,8 @@
 <?php
 
 use App\Actions\User\SetUserAvatarAction;
+use App\Models\Catalog\Book;
+use App\Models\Reading\ShelfItem;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -113,5 +115,51 @@ describe('GET /api/users/{id}/avatar', function () {
         $this->getJson("/api/users/{$user->id}/avatar")->assertNotFound();
 
         $this->getJson('/api/users/999999/avatar')->assertNotFound()->assertJsonPath('message.en-us', 'User not found.');
+    });
+});
+
+describe('avatar_url wherever the person appears', function () {
+    it('goes with the author of reviews, topics, comments and notifications, and follows a new photo', function () {
+        $ana = User::factory()->create();
+        $bia = User::factory()->create();
+        $book = Book::factory()->create();
+        ShelfItem::factory()->read()->for($ana)->for($book)->create();
+        $first = uploadAvatar($ana, pngFile('a.png', 64, 64))->json('data.user.avatar_url');
+
+        $review = $this->withToken(accessToken($ana))->postJson("/api/books/{$book->id}/reviews", ['rating' => 5])
+            ->assertCreated()->assertJsonPath('data.user.avatar_url', $first);
+        $this->withoutToken();
+        $topic = createTopic($ana);
+        $comment = reply($ana, $topic['id']);
+        reply($bia, $topic['id'], $comment['id']);
+
+        expect($topic['author']['avatar_url'])->toBe($first)
+            ->and($comment['author']['avatar_url'])->toBe($first);
+
+        // A foto trocada aparece nas leituras seguintes: o grafo guarda só o nome, a foto vem do Postgres.
+        $second = uploadAvatar($ana, pngFile('b.png', 64, 64))->json('data.user.avatar_url');
+
+        $this->getJson("/api/books/{$book->id}/reviews")->assertJsonPath('data.items.0.user.avatar_url', $second);
+        $this->getJson("/api/users/{$ana->id}/reviews")->assertJsonPath('data.items.0.id', $review->json('data.id'))
+            ->assertJsonPath('data.items.0.user.avatar_url', $second);
+        $this->getJson('/api/topics')->assertJsonPath('data.items.0.author.avatar_url', $second);
+        $this->getJson('/api/topics/popular')->assertJsonPath('data.0.topic.author.avatar_url', $second);
+        $this->getJson("/api/topics/{$topic['id']}?depth=2")
+            ->assertJsonPath('data.topic.author.avatar_url', $second)
+            ->assertJsonPath('data.replies.0.author.avatar_url', $second)
+            ->assertJsonPath('data.replies.0.replies.0.author.avatar_url', null);
+        $this->getJson("/api/topics/{$topic['id']}/comments/{$comment['id']}")
+            ->assertJsonPath('data.node.author.avatar_url', $second);
+        $this->getJson("/api/topics/{$topic['id']}/replies")->assertJsonPath('data.items.0.author.avatar_url', $second);
+
+        // Bia (sem foto) respondeu a Ana; Ana responde de novo e Bia recebe o aviso com a foto dela.
+        $this->withToken(accessToken($ana))->getJson('/api/notifications')->assertJsonPath('data.items.0.actor.avatar_url', null);
+        reply($ana, $topic['id'], $comment['id'], 'De novo');
+
+        $bia_token = accessToken($bia);
+        $id = $this->withToken($bia_token)->getJson('/api/notifications')
+            ->assertJsonPath('data.items.0.actor.avatar_url', $second)
+            ->json('data.items.0.id');
+        $this->withToken($bia_token)->postJson("/api/notifications/{$id}/read")->assertJsonPath('data.actor.avatar_url', $second);
     });
 });
