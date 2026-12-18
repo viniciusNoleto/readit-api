@@ -875,16 +875,16 @@
         },
         {
             "name": "google/protobuf",
-            "version": "v5.36.2",
+            "version": "v5.37.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/protocolbuffers/protobuf-php.git",
-                "reference": "020bc8e831611869ac387ddd38fbbadd78d15195"
+                "reference": "c90b1e95d97591073661bdd7f0562fdc255a7ceb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/protocolbuffers/protobuf-php/zipball/020bc8e831611869ac387ddd38fbbadd78d15195",
-                "reference": "020bc8e831611869ac387ddd38fbbadd78d15195",
+                "url": "https://api.github.com/repos/protocolbuffers/protobuf-php/zipball/c90b1e95d97591073661bdd7f0562fdc255a7ceb",
+                "reference": "c90b1e95d97591073661bdd7f0562fdc255a7ceb",
                 "shasum": ""
             },
             "require": {
@@ -913,9 +913,9 @@
                 "proto"
             ],
             "support": {
-                "source": "https://github.com/protocolbuffers/protobuf-php/tree/v5.36.2"
+                "source": "https://github.com/protocolbuffers/protobuf-php/tree/v5.37.0"
             },
-            "time": "2026-09-17T15:56:42+00:00"
+            "time": "2026-12-09T15:19:27+00:00"
         },
         {
             "name": "graham-campbell/result-type",
@@ -5026,16 +5026,16 @@
         },
         {
             "name": "roadrunner/api-dto",
-            "version": "v2.4.0",
+            "version": "v2.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/roadrunner-php/roadrunner-api-dto.git",
-                "reference": "5590276b21e24104c2cc0e033e97ed2c74f82cb2"
+                "reference": "5d3f6089162ef39b017d349be4850589e9d91d60"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/roadrunner-php/roadrunner-api-dto/zipball/5590276b21e24104c2cc0e033e97ed2c74f82cb2",
-                "reference": "5590276b21e24104c2cc0e033e97ed2c74f82cb2",
+                "url": "https://api.github.com/repos/roadrunner-php/roadrunner-api-dto/zipball/5d3f6089162ef39b017d349be4850589e9d91d60",
+                "reference": "5d3f6089162ef39b017d349be4850589e9d91d60",
                 "shasum": ""
             },
             "require": {
@@ -5092,7 +5092,7 @@
                 "temporal"
             ],
             "support": {
-                "chat": "https://discord.gg/V6EK4he",
+                "chat": "https://discord.gg/spiralphp",
                 "docs": "https://docs.roadrunner.dev",
                 "forum": "https://forum.roadrunner.dev",
                 "issues": "https://github.com/roadrunner-server/roadrunner/issues",
@@ -5104,7 +5104,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-02T08:03:34+00:00"
+            "time": "2026-12-16T17:23:09+00:00"
         },
         {
             "name": "roadrunner/goridge",
@@ -5208,16 +5208,16 @@
         },
         {
             "name": "roadrunner/roadrunner",
-            "version": "v3.3.2",
+            "version": "v3.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/roadrunner-server/roadrunner.git",
-                "reference": "ec60a05e86aa79f22237f6c54d8d96cd0b598ad1"
+                "reference": "97d9ef2d66ad6367116fabdfd9789d781c7f5fa7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/roadrunner-server/roadrunner/zipball/ec60a05e86aa79f22237f6c54d8d96cd0b598ad1",
-                "reference": "ec60a05e86aa79f22237f6c54d8d96cd0b598ad1",
+                "url": "https://api.github.com/repos/roadrunner-server/roadrunner/zipball/97d9ef2d66ad6367116fabdfd9789d781c7f5fa7",
+                "reference": "97d9ef2d66ad6367116fabdfd9789d781c7f5fa7",
                 "shasum": ""
             },
             "type": "metapackage",
@@ -5245,7 +5245,7 @@
                 "chat": "https://discord.gg/V6EK4he",
                 "docs": "https://docs.roadrunner.dev/",
                 "issues": "https://github.com/roadrunner-server/roadrunner/issues",
-                "source": "https://github.com/roadrunner-server/roadrunner/tree/v3.3.2"
+                "source": "https://github.com/roadrunner-server/roadrunner/tree/v3.5.0"
             },
             "funding": [
                 {
@@ -5253,7 +5253,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-03T05:51:36+00:00"
+            "time": "2026-12-15T16:40:28+00:00"
         },
         {
             "name": "roadrunner/worker",
@@ -5580,16 +5580,16 @@
         },
         {
             "name": "spiral/roadrunner-http",
-            "version": "v4.2.1",
+            "version": "v4.2.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/roadrunner-php/http.git",
-                "reference": "8aef71907057d076f132484b32fe6178c370a73d"
+                "reference": "3f2725bf3dd9d0255e6a5da84bc0f73b695796d7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/roadrunner-php/http/zipball/8aef71907057d076f132484b32fe6178c370a73d",
-                "reference": "8aef71907057d076f132484b32fe6178c370a73d",
+                "url": "https://api.github.com/repos/roadrunner-php/http/zipball/3f2725bf3dd9d0255e6a5da84bc0f73b695796d7",
+                "reference": "3f2725bf3dd9d0255e6a5da84bc0f73b695796d7",
                 "shasum": ""
             },
             "require": {
@@ -5678,7 +5678,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-19T08:38:20+00:00"
+            "time": "2026-12-14T14:57:31+00:00"
         },
         {
             "name": "stefanak-michal/bolt",
@@ -7445,16 +7445,16 @@
         },
         {
             "name": "symfony/polyfill-php83",
-            "version": "v1.43.0",
+            "version": "v1.44.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-php83.git",
-                "reference": "80ccff923a8d61f73ebe9da0aa94e25232f004ce"
+                "reference": "8d93f651f4021e21a5f4bf8d993062bd7665d1b0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-php83/zipball/80ccff923a8d61f73ebe9da0aa94e25232f004ce",
-                "reference": "80ccff923a8d61f73ebe9da0aa94e25232f004ce",
+                "url": "https://api.github.com/repos/symfony/polyfill-php83/zipball/8d93f651f4021e21a5f4bf8d993062bd7665d1b0",
+                "reference": "8d93f651f4021e21a5f4bf8d993062bd7665d1b0",
                 "shasum": ""
             },
             "require": {
@@ -7501,7 +7501,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-php83/tree/v1.43.0"
+                "source": "https://github.com/symfony/polyfill-php83/tree/v1.44.1"
             },
             "funding": [
                 {
@@ -7521,7 +7521,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-25T15:50:05+00:00"
+            "time": "2026-12-05T12:29:41+00:00"
         },
         {
             "name": "symfony/polyfill-php84",
