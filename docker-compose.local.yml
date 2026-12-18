@@ -168,7 +168,7 @@ services:
 
     neo4j:
         container_name: readit-api-neo4j
-        image: neo4j:2026.10.2-community
+        image: neo4j:2026.11.0-community
         restart: unless-stopped
         environment:
             NEO4J_AUTH: "${NEO4J_USERNAME:-neo4j}/${NEO4J_PASSWORD}"
@@ -192,7 +192,7 @@ services:
 
     neo4j-testing:
         container_name: readit-api-neo4j-testing
-        image: neo4j:2026.10.2-community
+        image: neo4j:2026.11.0-community
         restart: unless-stopped
         environment:
             NEO4J_AUTH: "${NEO4J_USERNAME:-neo4j}/${NEO4J_PASSWORD}"
